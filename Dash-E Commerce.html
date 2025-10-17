@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AR Tubes - Library Dashboard</title>
+    <meta name="description" content="AR Tubes - Modern digital library and bookstore management dashboard">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Heroicons -->
+    <script src="https://unpkg.com/@heroicons/react@1.0.6/outline/index.js" crossorigin="anonymous"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        },
+                        accent: {
+                            50: '#fffbeb',
+                            100: '#fef3c7',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        :root {
+            --sidebar-width: 16rem;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .sidebar-transition {
+            transition: all 0.3s ease-in-out;
+        }
+        
+        .card-hover {
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        .chart-bar {
+            transition: all 0.3s ease;
+        }
+        
+        .chart-bar:hover {
+            transform: scaleY(1.05);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .sidebar-item.active {
+            background-color: rgba(14, 165, 233, 0.1);
+            border-right: 3px solid #0ea5e9;
+            color: #0ea5e9;
+        }
+        
+        .sidebar-item.active svg {
+            color: #0ea5e9;
+        }
+        
+        .notification-panel {
+            transition: all 0.3s ease;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "name": "AR Tubes",
+        "description": "Modern digital library and bookstore",
+        "url": "https://artubes.example.com",
+        "logo": "https://artubes.example.com/logo.png",
+        "sameAs": [
+            "https://twitter.com/artubes",
+            "https://facebook.com/artubes"
+        ]
+    }
+    </script>
+
+    <!-- Component: App Container -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- Component: Sidebar -->
+        <aside id="sidebar" class="sidebar-transition bg-white w-64 border-r border-gray-200 flex flex-col fixed h-full z-50">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <img src="https://i.postimg.cc/0yL76xv2/Picsart-25-10-18-00-49-05-001.png" alt="AR Tubes Logo" class="w-10 h-10 rounded-lg">
+                    <h1 class="text-xl font-bold text-gray-900">AR Tubes</h1>
+                </div>
+            </div>
+            
+            <nav class="flex-1 px-4 py-6">
+                <ul class="space-y-2">
+                    <li>
+                        <a href="#dashboard" class="sidebar-item active flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                            </svg>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#books" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                            </svg>
+                            <span>Books</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#categories" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
+                            </svg>
+                            <span>Categories</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#authors" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                            </svg>
+                            <span>Authors</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#orders" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                            </svg>
+                            <span>Orders</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#users" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                            </svg>
+                            <span>Users</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#analytics" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+                            </svg>
+                            <span>Analytics</span>
+                        </a>
+                    </li>
+                    <li class="pt-8">
+                        <a href="#settings" class="sidebar-item flex items-center space-x-3 px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            </svg>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            
+            <div class="p-4 border-t border-gray-200">
+                <button id="logout-btn" class="flex items-center space-x-3 w-full px-4 py-3 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Component: Main Content Area -->
+        <div class="flex-1 flex flex-col ml-0 md:ml-64 transition-all duration-300">
+            <!-- Component: Top Navbar / Header -->
+            <header class="bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between sticky top-0 z-40">
+                <div class="flex items-center">
+                    <button id="sidebar-toggle" class="md:hidden mr-4 text-gray-500 hover:text-gray-700">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    <div class="relative w-64">
+                        <input type="text" placeholder="Search books, users..." class="w-full pl-10 pr-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Notification Button -->
+                    <button id="notification-btn" class="relative p-2 text-gray-500 hover:text-gray-700 rounded-full hover:bg-gray-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                        </svg>
+                        <span class="absolute top-0 right-0 flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                        </span>
+                    </button>
+                    
+                    <!-- Profile Dropdown -->
+                    <div class="relative" id="profile-dropdown">
+                        <button class="flex items-center space-x-2 focus:outline-none">
+                            <div class="w-8 h-8 rounded-full bg-gradient-to-r from-primary-600 to-primary-800 flex items-center justify-center text-white font-medium">
+                                A
+                            </div>
+                            <span class="hidden md:block text-sm font-medium">Admin</span>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+                        
+                        <!-- Dropdown menu -->
+                        <div id="dropdown-menu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded-lg shadow-lg py-1 z-50 border border-gray-200">
+                            <a href="#profile" class="profile-action block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Profile</a>
+                            <a href="#settings" class="profile-action block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Settings</a>
+                            <div class="border-t border-gray-200 my-1"></div>
+                            <a href="#logout" class="profile-action block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Component: Notification Panel -->
+            <div id="notification-panel" class="notification-panel fixed top-16 right-4 w-80 bg-white rounded-xl shadow-lg z-50 border border-gray-200 transform translate-x-full">
+                <div class="p-4 border-b border-gray-200">
+                    <div class="flex justify-between items-center">
+                        <h3 class="text-lg font-semibold text-gray-900">Notifications</h3>
+                        <button id="close-notifications" class="text-gray-400 hover:text-gray-500">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="max-h-96 overflow-y-auto">
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 pt-0.5">
+                                <div class="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">New order received</p>
+                                <p class="text-sm text-gray-500">Order #ORD-2876 for "The Silent Patient"</p>
+                                <p class="text-xs text-gray-400 mt-1">10 minutes ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 pt-0.5">
+                                <div class="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Payment confirmed</p>
+                                <p class="text-sm text-gray-500">Payment for order #ORD-2875 has been confirmed</p>
+                                <p class="text-xs text-gray-400 mt-1">1 hour ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 border-b border-gray-100 hover:bg-gray-50 cursor-pointer">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 pt-0.5">
+                                <div class="w-8 h-8 rounded-full bg-yellow-100 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-yellow-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">Low stock alert</p>
+                                <p class="text-sm text-gray-500">"The Midnight Library" is running low on stock</p>
+                                <p class="text-xs text-gray-400 mt-1">2 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-4 hover:bg-gray-50 cursor-pointer">
+                        <div class="flex items-start">
+                            <div class="flex-shrink-0 pt-0.5">
+                                <div class="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
+                                    </svg>
+                                </div>
+                            </div>
+                            <div class="ml-3">
+                                <p class="text-sm font-medium text-gray-900">New review received</p>
+                                <p class="text-sm text-gray-500">"Atomic Habits" received a 5-star review</p>
+                                <p class="text-xs text-gray-400 mt-1">5 hours ago</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-4 border-t border-gray-200">
+                    <a href="#" class="block text-center text-sm font-medium text-primary-600 hover:text-primary-500">View all notifications</a>
+                </div>
+            </div>
+
+            <!-- Component: Main Content -->
+            <main class="flex-1 overflow-y-auto p-6">
+                <!-- Component: Dashboard Home / Overview -->
+                <section id="dashboard" class="content-section fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-bold text-gray-900">Welcome back, Admin!</h1>
+                        <p class="text-gray-600">Here's what's happening with your bookstore today.</p>
+                    </div>
+                    
+                    <!-- Component: KPI Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-lg bg-primary-50 text-primary-600 mr-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Books</p>
+                                    <h3 class="text-2xl font-bold text-gray-900">1,248</h3>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center text-sm text-green-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                    </svg>
+                                    <span>+12% from last month</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-lg bg-green-50 text-green-600 mr-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Orders</p>
+                                    <h3 class="text-2xl font-bold text-gray-900">324</h3>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center text-sm text-green-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                    </svg>
+                                    <span>+8% from last month</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-lg bg-purple-50 text-purple-600 mr-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197m13.5-9a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Active Users</p>
+                                    <h3 class="text-2xl font-bold text-gray-900">2,847</h3>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center text-sm text-green-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                    </svg>
+                                    <span>+5% from last month</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center">
+                                <div class="p-3 rounded-lg bg-yellow-50 text-yellow-600 mr-4">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                                    <h3 class="text-2xl font-bold text-gray-900">$24,580</h3>
+                                </div>
+                            </div>
+                            <div class="mt-4">
+                                <div class="flex items-center text-sm text-green-600">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18" />
+                                    </svg>
+                                    <span>+15% from last month</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Component: Graph Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-lg font-semibold text-gray-900">Sales Overview</h2>
+                                <div class="flex space-x-2">
+                                    <button id="monthly-btn" class="chart-period-btn text-xs px-3 py-1 rounded-full bg-primary-100 text-primary-800 font-medium">Monthly</button>
+                                    <button id="quarterly-btn" class="chart-period-btn text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600 font-medium">Quarterly</button>
+                                    <button id="yearly-btn" class="chart-period-btn text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-600 font-medium">Yearly</button>
+                                </div>
+                            </div>
+                            <div class="h-64">
+                                <!-- Chart placeholder -->
+                                <div id="sales-chart" class="flex items-end justify-between h-48 mt-4">
+                                    <!-- Monthly chart will be loaded by default -->
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-lg font-semibold text-gray-900">Monthly Analytics</h2>
+                                <button id="view-report-btn" class="text-sm text-primary-600 font-medium">View Report</button>
+                            </div>
+                            <div class="h-64">
+                                <!-- Analytics placeholder -->
+                                <div id="analytics-content" class="space-y-4">
+                                    <!-- Default analytics content -->
+                                </div>
+                                <!-- Report content (hidden by default) -->
+                                <div id="report-content" class="hidden">
+                                    <div class="space-y-4">
+                                        <div>
+                                            <h4 class="font-medium text-gray-900 mb-2">Sales Performance Summary</h4>
+                                            <p class="text-sm text-gray-600">Total revenue increased by 15% compared to last month. Fiction category showed the highest growth at 22%.</p>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-medium text-gray-900 mb-2">Top Performing Books</h4>
+                                            <ul class="text-sm text-gray-600 list-disc pl-5">
+                                                <li>The Silent Patient - 142 copies sold</li>
+                                                <li>Atomic Habits - 98 copies sold</li>
+                                                <li>The Midnight Library - 87 copies sold</li>
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-medium text-gray-900 mb-2">Customer Insights</h4>
+                                            <p class="text-sm text-gray-600">New customer acquisition increased by 8%. Repeat customer rate remains stable at 42%.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Component: Recent Activity -->
+                    <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-semibold text-gray-900">Recent Activity</h2>
+                            <button id="view-all-activity" class="text-sm text-primary-600 font-medium">View All</button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book</th>
+                                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="recent-activity-body">
+                                    <!-- Recent activity will be dynamically inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- Full Activity Table (hidden by default) -->
+                        <div id="full-activity-table" class="hidden mt-6">
+                            <div class="overflow-x-auto">
+                                <table class="min-w-full divide-y divide-gray-200">
+                                    <thead>
+                                        <tr>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">User</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Action</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Book</th>
+                                            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="bg-white divide-y divide-gray-200" id="full-activity-body">
+                                        <!-- Full activity will be dynamically inserted here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Component: Books Management -->
+                <section id="books" class="content-section hidden fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-bold text-gray-900">Books Management</h1>
+                        <p class="text-gray-600">Manage your bookstore inventory and listings.</p>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex space-x-2">
+                            <button id="all-books-btn" class="category-filter-btn px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium">All Books</button>
+                            <button id="fiction-btn" class="category-filter-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Fiction</button>
+                            <button id="non-fiction-btn" class="category-filter-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Non-Fiction</button>
+                            <button id="science-btn" class="category-filter-btn px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Science</button>
+                        </div>
+                        <button id="add-book-btn" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            Add New Book
+                        </button>
+                    </div>
+                    
+                    <!-- Component: Books Table -->
+                    <div class="card-hover bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden mb-8">
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Title</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Author</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200" id="books-table-body">
+                                    <!-- Books will be dynamically inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Component: News Management -->
+                    <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-lg font-semibold text-gray-900">News Management</h2>
+                            <button id="add-news-btn" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 flex items-center">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                Add News
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="news-grid">
+                            <!-- News items will be dynamically inserted here -->
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Component: Categories Management -->
+                <section id="categories" class="content-section hidden fade-in">
+                    <div class="mb-8">
+                        <h1 class="text-2xl font-bold text-gray-900">Categories Management</h1>
+                        <p class="text-gray-600">Manage book categories and genres.</p>
+                    </div>
+                    
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex space-x-2">
+                            <button class="px-4 py-2 bg-white border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">All Categories</button>
+                        </div>
+                        <button class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700 flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                            </svg>
+                            Add Category
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Fiction</h3>
+                                    <p class="text-sm text-gray-600">245 books</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-primary-600 hover:text-primary-900">Edit</button>
+                                    <button class="text-red-600 hover:text-red-900">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Non-Fiction</h3>
+                                    <p class="text-sm text-gray-600">187 books</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-primary-600 hover:text-primary-900">Edit</button>
+                                    <button class="text-red-600 hover:text-red-900">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-hover bg-white rounded-xl shadow-sm p-6 border border-gray-100">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h3 class="text-lg font-semibold text-gray-900">Science</h3>
+                                    <p class="text-sm text-gray-600">132 books</p>
+                                </div>
+                                <div class="flex space-x-2">
+                                    <button class="text-primary-600 hover:text-primary-900">Edit</button>
+                                    <button class="text-red-600 hover:text-red-900">Delete</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Other sections would follow the same pattern -->
+                <!-- Authors, Orders, Users, Analytics, Settings -->
+                
+            </main>
+        </div>
+    </div>
+
+    <!-- Component: Add Book Modal -->
+    <div id="add-book-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-900">Add New Book</h3>
+                    <button id="close-modal" class="text-gray-400 hover:text-gray-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <form id="add-book-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label for="book-title" class="block text-sm font-medium text-gray-700 mb-1">Book Title</label>
+                            <input type="text" id="book-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label for="book-author" class="block text-sm font-medium text-gray-700 mb-1">Author</label>
+                            <input type="text" id="book-author" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label for="book-category" class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                            <select id="book-category" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                                <option value="">Select Category</option>
+                                <option value="fiction">Fiction</option>
+                                <option value="non-fiction">Non-Fiction</option>
+                                <option value="science">Science</option>
+                                <option value="children">Children</option>
+                                <option value="biography">Biography</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="book-price" class="block text-sm font-medium text-gray-700 mb-1">Price ($)</label>
+                            <input type="number" id="book-price" step="0.01" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label for="book-stock" class="block text-sm font-medium text-gray-700 mb-1">Stock</label>
+                            <input type="number" id="book-stock" min="0" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label for="book-status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
+                            <select id="book-status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                                <option value="active">Active</option>
+                                <option value="inactive">Inactive</option>
+                                <option value="out-of-stock">Out of Stock</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="book-description" class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+                            <textarea id="book-description" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent"></textarea>
+                        </div>
+                        <div class="md:col-span-2">
+                            <label for="book-cover" class="block text-sm font-medium text-gray-700 mb-1">Cover Image</label>
+                            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg">
+                                <div class="space-y-1 text-center">
+                                    <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <div class="flex text-sm text-gray-600">
+                                        <label for="book-cover" class="relative cursor-pointer bg-white rounded-md font-medium text-primary-600 hover:text-primary-500 focus-within:outline-none">
+                                            <span>Upload a file</span>
+                                            <input id="book-cover" name="book-cover" type="file" class="sr-only">
+                                        </label>
+                                        <p class="pl-1">or drag and drop</p>
+                                    </div>
+                                    <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                                </div>
+                            </div>
+                            <div id="cover-preview" class="mt-4 hidden">
+                                <img id="preview-img" class="max-w-xs mx-auto rounded-lg shadow-md">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" id="cancel-book" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">Add Book</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Component: Add News Modal -->
+    <div id="add-news-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-lg max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-lg font-semibold text-gray-900">Add News</h3>
+                    <button id="close-news-modal" class="text-gray-400 hover:text-gray-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <form id="add-news-form">
+                    <div class="grid grid-cols-1 gap-6">
+                        <div>
+                            <label for="news-title" class="block text-sm font-medium text-gray-700 mb-1">News Title</label>
+                            <input type="text" id="news-title" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required>
+                        </div>
+                        <div>
+                            <label for="news-content" class="block text-sm font-medium text-gray-700 mb-1">Content</label>
+                            <textarea id="news-content" rows="4" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent" required></textarea>
+                        </div>
+                        <div>
+                            <label for="news-image" class="block text-sm font-medium text-gray-700 mb-1">News Image</label>
+                            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg">
+                                <div class="space-y-1 text-center">
+                                    <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                                        <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                                    </svg>
+                                    <div class="flex text-sm text-gray-600">
+                                        <label for="news-image" class="relative cursor-pointer bg-white rounded-md font-medium text-primary-600 hover:text-primary-500 focus-within:outline-none">
+                                            <span>Upload a file</span>
+                                            <input id="news-image" name="news-image" type="file" class="sr-only">
+                                        </label>
+                                        <p class="pl-1">or drag and drop</p>
+                                    </div>
+                                    <p class="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+                                </div>
+                            </div>
+                            <div id="news-preview" class="mt-4 hidden">
+                                <img id="news-preview-img" class="max-w-xs mx-auto rounded-lg shadow-md">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 flex justify-end space-x-3">
+                        <button type="button" id="cancel-news" class="px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50">Cancel</button>
+                        <button type="submit" class="px-4 py-2 bg-primary-600 text-white rounded-lg text-sm font-medium hover:bg-primary-700">Add News</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Component: Alert Notification -->
+    <div id="alert" class="fixed top-4 right-4 max-w-sm w-full bg-white shadow-lg rounded-lg pointer-events-auto ring-1 ring-black ring-opacity-5 overflow-hidden hidden z-50">
+        <div class="p-4">
+            <div class="flex items-start">
+                <div class="flex-shrink-0">
+                    <svg class="h-6 w-6 text-green-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div class="ml-3 w-0 flex-1 pt-0.5">
+                    <p class="text-sm font-medium text-gray-900" id="alert-message">Successfully saved!</p>
+                </div>
+                <div class="ml-4 flex-shrink-0 flex">
+                    <button id="close-alert" class="bg-white rounded-md inline-flex text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500">
+                        <span class="sr-only">Close</span>
+                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                            <path fill-rule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data for books
+        const booksData = [
+            {
+                id: 1,
+                title: "The Silent Patient",
+                author: "Alex Michaelides",
+                category: "fiction",
+                price: 24.99,
+                stock: 45,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 2,
+                title: "Atomic Habits",
+                author: "James Clear",
+                category: "non-fiction",
+                price: 18.99,
+                stock: 78,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 3,
+                title: "The Midnight Library",
+                author: "Matt Haig",
+                category: "fiction",
+                price: 22.50,
+                stock: 0,
+                status: "out-of-stock",
+                cover: "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 4,
+                title: "Sapiens",
+                author: "Yuval Noah Harari",
+                category: "science",
+                price: 19.95,
+                stock: 32,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 5,
+                title: "Where the Crawdads Sing",
+                author: "Delia Owens",
+                category: "fiction",
+                price: 26.00,
+                stock: 15,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1553729459-efe14ef6055d?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 6,
+                title: "The Psychology of Money",
+                author: "Morgan Housel",
+                category: "non-fiction",
+                price: 16.99,
+                stock: 42,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 7,
+                title: "A Brief History of Time",
+                author: "Stephen Hawking",
+                category: "science",
+                price: 15.50,
+                stock: 28,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            },
+            {
+                id: 8,
+                title: "The Alchemist",
+                author: "Paulo Coelho",
+                category: "fiction",
+                price: 14.25,
+                stock: 60,
+                status: "active",
+                cover: "https://images.unsplash.com/photo-1513475382585-d06e58bcb0e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+            }
+        ];
+
+        // Sample data for news
+        let newsData = [
+            {
+                id: 1,
+                title: "New Book Arrival: The Midnight Library",
+                content: "We're excited to announce the arrival of 'The Midnight Library' by Matt Haig. A novel about all the choices that go into a life well lived.",
+                image: "https://images.unsplash.com/photo-1512820790803-83ca734da794?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                date: "2023-10-15"
+            },
+            {
+                id: 2,
+                title: "Author Event: James Clear Live Q&A",
+                content: "Join us for a live Q&A session with James Clear, author of Atomic Habits. Saturday, November 5th at 2 PM.",
+                image: "https://images.unsplash.com/photo-1481627834876-b7833e8f5570?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                date: "2023-10-10"
+            }
+        ];
+
+        // Sample data for recent activity
+        const recentActivityData = [
+            {
+                id: 1,
+                user: "John Smith",
+                action: "Purchase",
+                book: "The Silent Patient",
+                date: "2 hours ago"
+            },
+            {
+                id: 2,
+                user: "Maria Garcia",
+                action: "Review",
+                book: "Atomic Habits",
+                date: "5 hours ago"
+            },
+            {
+                id: 3,
+                user: "Robert Johnson",
+                action: "Purchase",
+                book: "The Midnight Library",
+                date: "1 day ago"
+            }
+        ];
+
+        // Full activity data
+        const fullActivityData = [
+            ...recentActivityData,
+            {
+                id: 4,
+                user: "Sarah Williams",
+                action: "Purchase",
+                book: "Sapiens",
+                date: "1 day ago"
+            },
+            {
+                id: 5,
+                user: "Michael Brown",
+                action: "Review",
+                book: "Where the Crawdads Sing",
+                date: "2 days ago"
+            },
+            {
+                id: 6,
+                user: "Emily Davis",
+                action: "Purchase",
+                book: "The Psychology of Money",
+                date: "2 days ago"
+            },
+            {
+                id: 7,
+                user: "David Miller",
+                action: "Purchase",
+                book: "A Brief History of Time",
+                date: "3 days ago"
+            },
+            {
+                id: 8,
+                user: "Lisa Wilson",
+                action: "Review",
+                book: "The Alchemist",
+                date: "3 days ago"
+            }
+        ];
+
+        // Chart data
+        const chartData = {
+            monthly: [40, 60, 80, 65, 90, 75, 95],
+            quarterly: [65, 85, 70, 90],
+            yearly: [30, 45, 60, 75, 80, 85, 90, 95, 85, 80, 90, 95]
+        };
+
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const sidebarToggle = document.getElementById('sidebar-toggle');
+        const contentSections = document.querySelectorAll('.content-section');
+        const sidebarItems = document.querySelectorAll('.sidebar-item');
+        const profileDropdown = document.getElementById('profile-dropdown');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        const notificationBtn = document.getElementById('notification-btn');
+        const notificationPanel = document.getElementById('notification-panel');
+        const closeNotifications = document.getElementById('close-notifications');
+        const addBookBtn = document.getElementById('add-book-btn');
+        const addBookModal = document.getElementById('add-book-modal');
+        const closeModal = document.getElementById('close-modal');
+        const cancelBook = document.getElementById('cancel-book');
+        const addBookForm = document.getElementById('add-book-form');
+        const booksTableBody = document.getElementById('books-table-body');
+        const bookCoverInput = document.getElementById('book-cover');
+        const coverPreview = document.getElementById('cover-preview');
+        const previewImg = document.getElementById('preview-img');
+        const alert = document.getElementById('alert');
+        const closeAlert = document.getElementById('close-alert');
+        const alertMessage = document.getElementById('alert-message');
+        const categoryFilterBtns = document.querySelectorAll('.category-filter-btn');
+        const monthlyBtn = document.getElementById('monthly-btn');
+        const quarterlyBtn = document.getElementById('quarterly-btn');
+        const yearlyBtn = document.getElementById('yearly-btn');
+        const salesChart = document.getElementById('sales-chart');
+        const viewReportBtn = document.getElementById('view-report-btn');
+        const analyticsContent = document.getElementById('analytics-content');
+        const reportContent = document.getElementById('report-content');
+        const viewAllActivity = document.getElementById('view-all-activity');
+        const recentActivityBody = document.getElementById('recent-activity-body');
+        const fullActivityTable = document.getElementById('full-activity-table');
+        const fullActivityBody = document.getElementById('full-activity-body');
+        const addNewsBtn = document.getElementById('add-news-btn');
+        const addNewsModal = document.getElementById('add-news-modal');
+        const closeNewsModal = document.getElementById('close-news-modal');
+        const cancelNews = document.getElementById('cancel-news');
+        const addNewsForm = document.getElementById('add-news-form');
+        const newsImageInput = document.getElementById('news-image');
+        const newsPreview = document.getElementById('news-preview');
+        const newsPreviewImg = document.getElementById('news-preview-img');
+        const newsGrid = document.getElementById('news-grid');
+        const profileActions = document.querySelectorAll('.profile-action');
+
+        // Initialize the dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            // Render books table
+            renderBooksTable();
+            
+            // Render news
+            renderNews();
+            
+            // Render recent activity
+            renderRecentActivity();
+            
+            // Render analytics content
+            renderAnalyticsContent();
+            
+            // Render monthly chart by default
+            renderChart('monthly');
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        // Render books table with sample data
+        function renderBooksTable(filter = 'all') {
+            if (!booksTableBody) return;
+            
+            booksTableBody.innerHTML = '';
+            
+            const filteredBooks = filter === 'all' 
+                ? booksData 
+                : booksData.filter(book => book.category === filter);
+            
+            if (filteredBooks.length === 0) {
+                booksTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-4 text-center text-sm text-gray-500">
+                            No books found in this category.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            filteredBooks.forEach(book => {
+                const statusClass = book.status === 'active' ? 'bg-green-100 text-green-800' : 
+                                  book.status === 'out-of-stock' ? 'bg-red-100 text-red-800' : 
+                                  'bg-gray-100 text-gray-800';
+                
+                const statusText = book.status === 'active' ? 'Active' : 
+                                 book.status === 'out-of-stock' ? 'Out of Stock' : 'Inactive';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-10 w-10">
+                                <img class="h-10 w-10 rounded-lg object-cover" src="${book.cover}" alt="${book.title}">
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${book.title}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-500">${book.author}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-500 capitalize">${book.category}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-900">$${book.price.toFixed(2)}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <div class="text-sm text-gray-500">${book.stock}</div>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                            ${statusText}
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                        <button class="text-primary-600 hover:text-primary-900 mr-3 edit-book" data-id="${book.id}">Edit</button>
+                        <button class="text-red-600 hover:text-red-900 delete-book" data-id="${book.id}">Delete</button>
+                    </td>
+                `;
+                booksTableBody.appendChild(row);
+            });
+        }
+
+        // Render news items
+        function renderNews() {
+            if (!newsGrid) return;
+            
+            newsGrid.innerHTML = '';
+            
+            if (newsData.length === 0) {
+                newsGrid.innerHTML = `
+                    <div class="md:col-span-2 lg:col-span-3 text-center py-8">
+                        <p class="text-gray-500">No news items yet. Add your first news item!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            newsData.forEach(news => {
+                const newsItem = document.createElement('div');
+                newsItem.className = 'card-hover bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden';
+                newsItem.innerHTML = `
+                    <img src="${news.image}" alt="${news.title}" class="w-full h-48 object-cover">
+                    <div class="p-4">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-2">${news.title}</h3>
+                        <p class="text-sm text-gray-600 mb-4">${news.content}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs text-gray-500">${news.date}</span>
+                            <div class="flex space-x-2">
+                                <button class="text-primary-600 hover:text-primary-900 text-sm">Edit</button>
+                                <button class="text-red-600 hover:text-red-900 text-sm">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                newsGrid.appendChild(newsItem);
+            });
+        }
+
+        // Render recent activity
+        function renderRecentActivity() {
+            if (!recentActivityBody) return;
+            
+            recentActivityBody.innerHTML = '';
+            
+            recentActivityData.forEach(activity => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-r from-primary-600 to-primary-800 flex items-center justify-center text-white font-medium text-sm">
+                                ${activity.user.charAt(0)}
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${activity.user}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            ${activity.action}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${activity.book}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${activity.date}</td>
+                `;
+                recentActivityBody.appendChild(row);
+            });
+        }
+
+        // Render full activity
+        function renderFullActivity() {
+            if (!fullActivityBody) return;
+            
+            fullActivityBody.innerHTML = '';
+            
+            fullActivityData.forEach(activity => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <div class="flex items-center">
+                            <div class="flex-shrink-0 h-8 w-8 rounded-full bg-gradient-to-r from-primary-600 to-primary-800 flex items-center justify-center text-white font-medium text-sm">
+                                ${activity.user.charAt(0)}
+                            </div>
+                            <div class="ml-4">
+                                <div class="text-sm font-medium text-gray-900">${activity.user}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap">
+                        <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                            ${activity.action}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${activity.book}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-500">${activity.date}</td>
+                `;
+                fullActivityBody.appendChild(row);
+            });
+        }
+
+        // Render analytics content
+        function renderAnalyticsContent() {
+            if (!analyticsContent) return;
+            
+            analyticsContent.innerHTML = `
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Fiction</span>
+                        <span class="text-gray-900 font-medium">42%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-primary-600 h-2 rounded-full" style="width: 42%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Non-Fiction</span>
+                        <span class="text-gray-900 font-medium">28%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-green-500 h-2 rounded-full" style="width: 28%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Science</span>
+                        <span class="text-gray-900 font-medium">15%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-purple-500 h-2 rounded-full" style="width: 15%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Children</span>
+                        <span class="text-gray-900 font-medium">10%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-yellow-500 h-2 rounded-full" style="width: 10%"></div>
+                    </div>
+                </div>
+                <div>
+                    <div class="flex justify-between text-sm mb-1">
+                        <span class="text-gray-600">Others</span>
+                        <span class="text-gray-900 font-medium">5%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-gray-500 h-2 rounded-full" style="width: 5%"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Render chart based on period
+        function renderChart(period) {
+            if (!salesChart) return;
+            
+            salesChart.innerHTML = '';
+            
+            const data = chartData[period];
+            const labels = period === 'monthly' 
+                ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul']
+                : period === 'quarterly'
+                ? ['Q1', 'Q2', 'Q3', 'Q4']
+                : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            
+            data.forEach((value, index) => {
+                const bar = document.createElement('div');
+                bar.className = 'flex flex-col items-center';
+                bar.innerHTML = `
+                    <div class="chart-bar w-8 bg-primary-500 rounded-t" style="height: ${value}%"></div>
+                    <span class="text-xs text-gray-500 mt-2">${labels[index]}</span>
+                `;
+                salesChart.appendChild(bar);
+            });
+        }
+
+        // Set up all event listeners
+        function setupEventListeners() {
+            // Sidebar toggle for mobile
+            if (sidebarToggle) {
+                sidebarToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('-translate-x-full');
+                });
+            }
+            
+            // Sidebar navigation
+            sidebarItems.forEach(item => {
+                item.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all items
+                    sidebarItems.forEach(i => i.classList.remove('active'));
+                    
+                    // Add active class to clicked item
+                    this.classList.add('active');
+                    
+                    // Get the target section
+                    const targetId = this.getAttribute('href').substring(1);
+                    
+                    // Hide all content sections
+                    contentSections.forEach(section => {
+                        section.classList.add('hidden');
+                    });
+                    
+                    // Show the target section
+                    const targetSection = document.getElementById(targetId);
+                    if (targetSection) {
+                        targetSection.classList.remove('hidden');
+                        targetSection.classList.add('fade-in');
+                    }
+                });
+            });
+            
+            // Profile dropdown
+            if (profileDropdown) {
+                profileDropdown.addEventListener('click', function() {
+                    dropdownMenu.classList.toggle('hidden');
+                });
+                
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!profileDropdown.contains(e.target)) {
+                        dropdownMenu.classList.add('hidden');
+                    }
+                });
+            }
+            
+            // Profile actions
+            profileActions.forEach(action => {
+                action.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const target = this.getAttribute('href').substring(1);
+                    
+                    if (target === 'profile') {
+                        showAlert('Profile page would open here');
+                    } else if (target === 'settings') {
+                        // Navigate to settings section
+                        sidebarItems.forEach(i => i.classList.remove('active'));
+                        document.querySelector('a[href="#settings"]').classList.add('active');
+                        
+                        contentSections.forEach(section => {
+                            section.classList.add('hidden');
+                        });
+                        document.getElementById('settings').classList.remove('hidden');
+                    } else if (target === 'logout') {
+                        if (confirm('Are you sure you want to logout?')) {
+                            showAlert('Logged out successfully!');
+                        }
+                    }
+                    
+                    dropdownMenu.classList.add('hidden');
+                });
+            });
+            
+            // Notification panel
+            if (notificationBtn) {
+                notificationBtn.addEventListener('click', function() {
+                    notificationPanel.classList.toggle('translate-x-full');
+                });
+            }
+            
+            if (closeNotifications) {
+                closeNotifications.addEventListener('click', function() {
+                    notificationPanel.classList.add('translate-x-full');
+                });
+            }
+            
+            // Close notification panel when clicking outside
+            document.addEventListener('click', function(e) {
+                if (!notificationBtn.contains(e.target) && !notificationPanel.contains(e.target)) {
+                    notificationPanel.classList.add('translate-x-full');
+                }
+            });
+            
+            // Add book modal
+            if (addBookBtn) {
+                addBookBtn.addEventListener('click', function() {
+                    addBookModal.classList.remove('hidden');
+                });
+            }
+            
+            // Close modal buttons
+            if (closeModal) {
+                closeModal.addEventListener('click', function() {
+                    addBookModal.classList.add('hidden');
+                });
+            }
+            
+            if (cancelBook) {
+                cancelBook.addEventListener('click', function() {
+                    addBookModal.classList.add('hidden');
+                });
+            }
+            
+            // Book cover preview
+            if (bookCoverInput) {
+                bookCoverInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            previewImg.src = event.target.result;
+                            coverPreview.classList.remove('hidden');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Add book form submission
+            if (addBookForm) {
+                addBookForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Get form values
+                    const title = document.getElementById('book-title').value;
+                    const author = document.getElementById('book-author').value;
+                    const category = document.getElementById('book-category').value;
+                    const price = parseFloat(document.getElementById('book-price').value);
+                    const stock = parseInt(document.getElementById('book-stock').value);
+                    const status = document.getElementById('book-status').value;
+                    const description = document.getElementById('book-description').value;
+                    
+                    // Create new book object
+                    const newBook = {
+                        id: booksData.length + 1,
+                        title,
+                        author,
+                        category,
+                        price,
+                        stock,
+                        status,
+                        description,
+                        cover: previewImg.src || "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60"
+                    };
+                    
+                    // Add to books data
+                    booksData.push(newBook);
+                    
+                    // Close the modal
+                    addBookModal.classList.add('hidden');
+                    
+                    // Reset the form
+                    addBookForm.reset();
+                    coverPreview.classList.add('hidden');
+                    
+                    // Re-render books table
+                    const activeFilter = document.querySelector('.category-filter-btn.bg-primary-600');
+                    const filter = activeFilter ? activeFilter.id.replace('-btn', '').replace('all-', 'all') : 'all';
+                    renderBooksTable(filter);
+                    
+                    // Show success alert
+                    showAlert('Book added successfully!');
+                });
+            }
+            
+            // Category filter buttons
+            categoryFilterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Remove active class from all buttons
+                    categoryFilterBtns.forEach(b => {
+                        b.classList.remove('bg-primary-600', 'text-white');
+                        b.classList.add('bg-white', 'text-gray-700', 'border', 'border-gray-300');
+                    });
+                    
+                    // Add active class to clicked button
+                    this.classList.remove('bg-white', 'text-gray-700', 'border', 'border-gray-300');
+                    this.classList.add('bg-primary-600', 'text-white');
+                    
+                    // Filter books
+                    const filter = this.id.replace('-btn', '').replace('all-', 'all');
+                    renderBooksTable(filter);
+                });
+            });
+            
+            // Chart period buttons
+            if (monthlyBtn) {
+                monthlyBtn.addEventListener('click', function() {
+                    // Update button states
+                    monthlyBtn.classList.remove('bg-gray-100', 'text-gray-600');
+                    monthlyBtn.classList.add('bg-primary-100', 'text-primary-800');
+                    quarterlyBtn.classList.remove('bg-primary-100', 'text-primary-800');
+                    quarterlyBtn.classList.add('bg-gray-100', 'text-gray-600');
+                    yearlyBtn.classList.remove('bg-primary-100', 'text-primary-800');
+                    yearlyBtn.classList.add('bg-gray-100', 'text-gray-600');
+                    
+                    // Render monthly chart
+                    renderChart('monthly');
+                });
+            }
+            
+            if (quarterlyBtn) {
+                quarterlyBtn.addEventListener('click', function() {
+                    // Update button states
+                    quarterlyBtn.classList.remove('bg-gray-100', 'text-gray-600');
+                    quarterlyBtn.classList.add('bg-primary-100', 'text-primary-800');
+                    monthlyBtn.classList.remove('bg-primary-100', 'text-primary-800');
+                    monthlyBtn.classList.add('bg-gray-100', 'text-gray-600');
+                    yearlyBtn.classList.remove('bg-primary-100', 'text-primary-800');
+                    yearlyBtn.classList.add('bg-gray-100', 'text-gray-600');
+                    
+                    // Render quarterly chart
+                    renderChart('quarterly');
+                });
+            }
+            
+            if (yearlyBtn) {
+                yearlyBtn.addEventListener('click', function() {
+                    // Update button states
+                    yearlyBtn.classList.remove('bg-gray-100', 'text-gray-600');
+                    yearlyBtn.classList.add('bg-primary-100', 'text-primary-800');
+                    monthlyBtn.classList.remove('bg-primary-100', 'text-primary-800');
+                    monthlyBtn.classList.add('bg-gray-100', 'text-gray-600');
+                    quarterlyBtn.classList.remove('bg-primary-100', 'text-primary-800');
+                    quarterlyBtn.classList.add('bg-gray-100', 'text-gray-600');
+                    
+                    // Render yearly chart
+                    renderChart('yearly');
+                });
+            }
+            
+            // View report button
+            if (viewReportBtn) {
+                viewReportBtn.addEventListener('click', function() {
+                    analyticsContent.classList.toggle('hidden');
+                    reportContent.classList.toggle('hidden');
+                    
+                    if (reportContent.classList.contains('hidden')) {
+                        viewReportBtn.textContent = 'View Report';
+                    } else {
+                        viewReportBtn.textContent = 'Hide Report';
+                    }
+                });
+            }
+            
+            // View all activity button
+            if (viewAllActivity) {
+                viewAllActivity.addEventListener('click', function() {
+                    fullActivityTable.classList.toggle('hidden');
+                    
+                    if (fullActivityTable.classList.contains('hidden')) {
+                        viewAllActivity.textContent = 'View All';
+                    } else {
+                        viewAllActivity.textContent = 'View Less';
+                        renderFullActivity();
+                    }
+                });
+            }
+            
+            // Add news button
+            if (addNewsBtn) {
+                addNewsBtn.addEventListener('click', function() {
+                    addNewsModal.classList.remove('hidden');
+                });
+            }
+            
+            // Close news modal buttons
+            if (closeNewsModal) {
+                closeNewsModal.addEventListener('click', function() {
+                    addNewsModal.classList.add('hidden');
+                });
+            }
+            
+            if (cancelNews) {
+                cancelNews.addEventListener('click', function() {
+                    addNewsModal.classList.add('hidden');
+                });
+            }
+            
+            // News image preview
+            if (newsImageInput) {
+                newsImageInput.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            newsPreviewImg.src = event.target.result;
+                            newsPreview.classList.remove('hidden');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            // Add news form submission
+            if (addNewsForm) {
+                addNewsForm.addEventListener('submit', function(e) {
+                    e.preventDefault();
+                    
+                    // Get form values
+                    const title = document.getElementById('news-title').value;
+                    const content = document.getElementById('news-content').value;
+                    
+                    // Create new news object
+                    const newNews = {
+                        id: newsData.length + 1,
+                        title,
+                        content,
+                        image: newsPreviewImg.src || "https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=60",
+                        date: new Date().toISOString().split('T')[0]
+                    };
+                    
+                    // Add to news data
+                    newsData.push(newNews);
+                    
+                    // Close the modal
+                    addNewsModal.classList.add('hidden');
+                    
+                    // Reset the form
+                    addNewsForm.reset();
+                    newsPreview.classList.add('hidden');
+                    
+                    // Re-render news
+                    renderNews();
+                    
+                    // Show success alert
+                    showAlert('News added successfully!');
+                });
+            }
+            
+            // Close alert
+            if (closeAlert) {
+                closeAlert.addEventListener('click', function() {
+                    alert.classList.add('hidden');
+                });
+            }
+            
+            // Logout button
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    if (confirm('Are you sure you want to logout?')) {
+                        showAlert('Logged out successfully!');
+                    }
+                });
+            }
+        }
+
+        // Show alert message
+        function showAlert(message) {
+            if (alertMessage) {
+                alertMessage.textContent = message;
+            }
+            alert.classList.remove('hidden');
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                alert.classList.add('hidden');
+            }, 5000);
+        }
+    </script>
+</body>
+</html>
